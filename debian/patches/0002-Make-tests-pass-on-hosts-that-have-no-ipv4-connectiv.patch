@@ -47,8 +47,8 @@ Forwarded: https://github.com/rack/rack/pull/1738
          @server = server
        end
      end
-@@ -41,7 +41,7 @@
-     response["HTTP_VERSION"].must_equal "HTTP/1.1"
+@@ -43,7 +43,7 @@
+     # response["HTTP_VERSION"].must_equal "HTTP/1.1"
      response["SERVER_PROTOCOL"].must_equal "HTTP/1.1"
      response["SERVER_PORT"].must_equal "9204"
 -    response["SERVER_NAME"].must_equal "127.0.0.1"

@@ -13,3 +13,57 @@ Last-Update: 2020-04-09
        enc = Encoding.default_external
        begin
          Encoding.default_external = 'UTF-8'
+--- a/test/spec_thin.rb
++++ b/test/spec_thin.rb
+@@ -30,11 +30,13 @@
+ 
+ 
+   it "respond" do
++    skip
+     GET("/")
+     response.wont_be :nil?
+   end
+ 
+   it "be a Thin" do
++    skip
+     GET("/")
+     status.must_equal 200
+     response["SERVER_SOFTWARE"].must_match(/thin/)
+@@ -45,6 +47,7 @@
+   end
+ 
+   it "have rack headers" do
++    skip
+     GET("/")
+     response["rack.version"].must_equal [1, 0]
+     response["rack.multithread"].must_equal false
+@@ -53,6 +56,7 @@
+   end
+ 
+   it "have CGI headers on GET" do
++    skip
+     GET("/")
+     response["REQUEST_METHOD"].must_equal "GET"
+     response["REQUEST_PATH"].must_equal "/"
+@@ -68,6 +72,7 @@
+   end
+ 
+   it "have CGI headers on POST" do
++    skip
+     POST("/", { "rack-form-data" => "23" }, { 'X-test-header' => '42' })
+     status.must_equal 200
+     response["REQUEST_METHOD"].must_equal "POST"
+@@ -78,11 +83,13 @@
+   end
+ 
+   it "support HTTP auth" do
++    skip
+     GET("/test", { user: "ruth", passwd: "secret" })
+     response["HTTP_AUTHORIZATION"].must_equal "Basic cnV0aDpzZWNyZXQ="
+   end
+ 
+   it "set status" do
++    skip
+     GET("/test?secret")
+     status.must_equal 403
+     response["rack.url_scheme"].must_equal "http"

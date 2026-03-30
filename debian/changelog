@@ -1,8 +1,78 @@
-ruby-rack (2.2.4-1) UNRELEASED; urgency=medium
+ruby-rack (2.2.22-0+deb12u1) bookworm-security; urgency=high
 
-  * update
+  * New upstream version 2.2.22.
+    - CVE-2026-25500: XSS injection via malicious filename
+      in `Rack::Directory`. (Closes: #1128480)
+    - CVE-2026-22860: Directory traversal via root prefix
+      bypass in `Rack::Directory`. (Closes: #1128479)
 
- -- Debian Ruby Team <pkg-ruby-extras-maintainers@lists.alioth.debian.org>  Wed, 20 Jul 2022 17:43:25 +0800
+ -- Utkarsh Gupta <utkarsh@debian.org>  Thu, 05 Mar 2026 17:34:17 +0530
+
+ruby-rack (2.2.20-0+deb12u1) bookworm-security; urgency=medium
+
+  * New upstream version 2.2.20.
+    - CVE-2025-32441: Rack session can be restored after deletion.
+    - CVE-2025-46727: Unbounded parameter parsing in Rack::QueryParser
+      can lead to memory exhaustion.
+    - CVE-2025-59830: Unbounded parameter parsing in Rack::QueryParser
+      can lead to memory exhaustion via semicolon-separated parameters.
+    - CVE-2025-61770: Unbounded multipart preamble buffering enables DoS
+      (memory exhaustion).
+    - CVE-2025-61771: Multipart parser buffers large non‑file fields
+      entirely in memory, enabling DoS (memory exhaustion).
+    - CVE-2025-61772: Multipart parser buffers unbounded per-part headers,
+      enabling DoS (memory exhaustion).
+    - CVE-2025-61919 Unbounded read in Rack::Request form parsing can lead
+      to memory exhaustion.
+    - CVE-2025-61780 Improper handling of headers in Rack::Sendfile may
+      allow proxy bypass.
+    - Closes: #1104927, #1116431, #1117855, #1117856, #1117627, #1117628
+
+ -- Utkarsh Gupta <utkarsh@debian.org>  Thu, 23 Oct 2025 09:54:27 +0100
+
+ruby-rack (2.2.13-1~deb12u1) bookworm-security; urgency=medium
+
+  * New upstream version 2.2.13.
+    - Fixes: CVE-2025-27610, CVE-2025-27111, CVE-2025-25184.
+    - Closes: #1100444, #1099546, #1098257.
+  * Drop patches that have been applied in v2.2.13.
+
+ -- Utkarsh Gupta <utkarsh@debian.org>  Thu, 20 Mar 2025 09:27:37 +0530
+
+ruby-rack (2.2.6.4-1+deb12u1) bookworm-security; urgency=medium
+
+  * Non-maintainer upload.
+  * CVE-2024-25126: ReDoS in Content Type header parsing
+  * CVE-2024-26141: Reject Range headers which are too large
+  * CVE-2024-26146: ReDoS in Accept header parsing
+  * Closes: #1064516
+
+ -- Adrian Bunk <bunk@debian.org>  Thu, 02 May 2024 23:39:36 +0300
+
+ruby-rack (2.2.6.4-1) unstable; urgency=medium
+
+  * Team Upload
+  * New upstream version 2.2.6.4 (Fixes: CVE-2023-27530, CVE-2023-27539)
+  * Refresh patches (remove patches applied upstream)
+
+ -- Pirate Praveen <praveen@debian.org>  Fri, 24 Mar 2023 01:32:43 +0530
+
+ruby-rack (2.2.4-3) unstable; urgency=high
+
+  * Team upload
+  * Fix test failures (Closes:  #1030442)
+  * Fix CVE-2022-44570 CVE-2022-44571 CVE-2022-44572 (Closes:  #1029832)
+  * Add Breaks for ruby-sinatra
+
+ -- Sruthi Chandran <srud@debian.org>  Thu, 09 Feb 2023 11:47:17 +0100
+
+ruby-rack (2.2.4-2) unstable; urgency=medium
+
+  * Team Upload
+  * eliminate lintian warning: ruby-interpreter-is-deprecated
+  * eliminate lintian warning: update-debian-copyright
+
+ -- HIGUCHI Daisuke (VDR dai) <dai@debian.org>  Tue, 09 Aug 2022 11:57:23 +0900
 
 ruby-rack (2.2.4-1) unstable; urgency=medium
 
