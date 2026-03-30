@@ -4,19 +4,16 @@ Uploaders: Chris Lamb <lamby@debian.org>,
            Lucas Nussbaum <lucas@debian.org>,
            Youhei SASAKI <uwabami@gfd-dennou.org>,
            Paul van Tilburg <paulvt@debian.org>,
-           Utkarsh Gupta <utkarsh@debian.org>
+           Utkarsh Gupta <utkarsh@debian.org>,
+           Lucas Kanashiro <kanashiro@debian.org>
 Section: ruby
 Priority: optional
 Build-Depends: debhelper-compat (= 13),
                gem2deb,
                rake,
-               ruby-bacon,
-               ruby-concurrent,
-               ruby-dalli,
                ruby-minitest-global-expectations,
-               ruby-webrick (>= 1.7~),
-               thin
-Standards-Version: 4.6.1
+               ruby-webrick (>= 1.7~)
+Standards-Version: 4.7.0
 Vcs-Browser: https://salsa.debian.org/ruby-team/ruby-rack
 Vcs-Git: https://salsa.debian.org/ruby-team/ruby-rack.git
 Homepage: https://rack.github.io/
@@ -26,10 +23,19 @@ Rules-Requires-Root: no
 Package: ruby-rack
 Architecture: all
 XB-Ruby-Versions: ${ruby:Versions}
-Depends: ruby:any | ruby-interpreter,
+Depends: ruby:any,
          ${misc:Depends},
          ${shlibs:Depends}
-Breaks: ruby-rack-oauth2 (<< 1.11)
+Recommends: ruby-rackup,
+            ruby-rack-session
+Breaks: ruby-rack-oauth2 (<< 1.11),
+        ruby-adsf (<< 1.5),
+        ruby-capybara (<< 3.40.0+ds-2~),
+        ruby-sinatra (<< 4),
+        ruby-sprockets (<< 4),
+        ruby-omniauth (<< 2.1.1-4~),
+        unicorn (<< 6.1.0+git.20250131),
+Multi-Arch: foreign
 Description: modular Ruby webserver interface
  Rack provides a minimal, modular and adaptable interface for developing
  web applications in Ruby.  By wrapping HTTP requests and responses in

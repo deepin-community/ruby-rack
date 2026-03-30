@@ -2,6 +2,12 @@
 
 require_relative 'helper'
 
+separate_testing do
+  require_relative '../lib/rack/tempfile_reaper'
+  require_relative '../lib/rack/lint'
+  require_relative '../lib/rack/mock_request'
+end
+
 describe Rack::TempfileReaper do
   class MockTempfile
     attr_reader :closed
@@ -28,6 +34,24 @@ describe Rack::TempfileReaper do
     response = call(app)
     response[2].close
     response[0].must_equal 200
+  end
+
+  it 'close env[rack.tempfiles] when app raises an error' do
+    tempfile1, tempfile2 = MockTempfile.new, MockTempfile.new
+    @env['rack.tempfiles'] = [ tempfile1, tempfile2 ]
+    app = lambda { |_| raise 'foo' }
+    proc{call(app)}.must_raise RuntimeError
+    tempfile1.closed.must_equal true
+    tempfile2.closed.must_equal true
+  end
+
+  it 'close env[rack.tempfiles] when app raises an non-StandardError' do
+    tempfile1, tempfile2 = MockTempfile.new, MockTempfile.new
+    @env['rack.tempfiles'] = [ tempfile1, tempfile2 ]
+    app = lambda { |_| raise LoadError, 'foo' }
+    proc{call(app)}.must_raise LoadError
+    tempfile1.closed.must_equal true
+    tempfile2.closed.must_equal true
   end
 
   it 'close env[rack.tempfiles] when body is closed' do
@@ -59,5 +83,21 @@ describe Rack::TempfileReaper do
     call(app)[2].close
     tempfile1.closed.must_equal true
     tempfile2.closed.must_equal true
+  end
+
+  it 'handle missing rack.tempfiles on normal response' do
+    app = lambda do |env|
+      env.delete('rack.tempfiles')
+      [200, {}, ['Hello, World!']]
+    end
+    call(app)[2].close
+  end
+
+  it 'handle missing rack.tempfiles on error' do
+    app = lambda do |env|
+      env.delete('rack.tempfiles')
+      raise 'Foo'
+    end
+    proc{call(app)}.must_raise RuntimeError
   end
 end

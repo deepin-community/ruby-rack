@@ -2,6 +2,15 @@
 
 require_relative 'helper'
 
+separate_testing do
+  require_relative '../lib/rack/builder'
+  require_relative '../lib/rack/lint'
+  require_relative '../lib/rack/mock_request'
+  require_relative '../lib/rack/content_length'
+  require_relative '../lib/rack/show_exceptions'
+  require_relative '../lib/rack/auth/basic'
+end
+
 class NothingMiddleware
   def initialize(app, **)
     @app = app
@@ -25,13 +34,25 @@ describe Rack::Builder do
     Rack::Lint.new Rack::Builder.new(&block).to_app
   end
 
+  it "can provide options" do
+    builder = Rack::Builder.new(foo: :bar)
+    builder.options[:foo].must_equal :bar
+  end
+
+  it "supports run with block" do
+    app = builder_to_app do
+      run {|env| [200, { "content-type" => "text/plain" }, ["OK"]]}
+    end
+    Rack::MockRequest.new(app).get("/").body.to_s.must_equal 'OK'
+  end
+
   it "supports mapping" do
     app = builder_to_app do
       map '/' do |outer_env|
-        run lambda { |inner_env| [200, { "Content-Type" => "text/plain" }, ['root']] }
+        run lambda { |inner_env| [200, { "content-type" => "text/plain" }, ['root']] }
       end
       map '/sub' do
-        run lambda { |inner_env| [200, { "Content-Type" => "text/plain" }, ['sub']] }
+        run lambda { |inner_env| [200, { "content-type" => "text/plain" }, ['sub']] }
       end
     end
     Rack::MockRequest.new(app).get("/").body.to_s.must_equal 'root'
@@ -42,13 +63,13 @@ describe Rack::Builder do
     app = builder_to_app do
       map '/sub' do
         use Rack::ContentLength
-        run lambda { |inner_env| [200, { "Content-Type" => "text/plain" }, ['sub']] }
+        run lambda { |inner_env| [200, { "content-type" => "text/plain" }, ['sub']] }
       end
       use Rack::ContentLength
-      run lambda { |inner_env| [200, { "Content-Type" => "text/plain" }, ['root']] }
+      run lambda { |inner_env| [200, { "content-type" => "text/plain" }, ['root']] }
     end
-    Rack::MockRequest.new(app).get("/").headers['Content-Length'].must_equal '4'
-    Rack::MockRequest.new(app).get("/sub").headers['Content-Length'].must_equal '3'
+    Rack::MockRequest.new(app).get("/").headers['content-length'].must_equal '4'
+    Rack::MockRequest.new(app).get("/sub").headers['content-length'].must_equal '3'
   end
 
   it "doesn't dupe env even when mapping" do
@@ -57,7 +78,7 @@ describe Rack::Builder do
       map '/' do |outer_env|
         run lambda { |inner_env|
           inner_env['new_key'] = 'new_value'
-          [200, { "Content-Type" => "text/plain" }, ['root']]
+          [200, { "content-type" => "text/plain" }, ['root']]
         }
       end
     end
@@ -68,7 +89,7 @@ describe Rack::Builder do
   it "dupe #to_app when mapping so Rack::Reloader can reload the application on each request" do
     app = builder do
       map '/' do |outer_env|
-        run lambda { |env|  [200, { "Content-Type" => "text/plain" }, [object_id.to_s]] }
+        run lambda { |env|  [200, { "content-type" => "text/plain" }, [object_id.to_s]] }
       end
     end
 
@@ -107,7 +128,7 @@ describe Rack::Builder do
         'secret' == password
       end
 
-      run lambda { |env| [200, { "Content-Type" => "text/plain" }, ['Hi Boss']] }
+      run lambda { |env| [200, { "content-type" => "text/plain" }, ['Hi Boss']] }
     end
 
     response = Rack::MockRequest.new(app).get("/")
@@ -135,9 +156,9 @@ describe Rack::Builder do
   it "can mix map and run for endpoints" do
     app = builder do
       map '/sub' do
-        run lambda { |inner_env| [200, { "Content-Type" => "text/plain" }, ['sub']] }
+        run lambda { |inner_env| [200, { "content-type" => "text/plain" }, ['sub']] }
       end
-      run lambda { |inner_env| [200, { "Content-Type" => "text/plain" }, ['root']] }
+      run lambda { |inner_env| [200, { "content-type" => "text/plain" }, ['root']] }
     end
 
     Rack::MockRequest.new(app).get("/").body.to_s.must_equal 'root'
@@ -174,7 +195,7 @@ describe Rack::Builder do
         def call(env)
           raise "bzzzt"  if @called > 0
         @called += 1
-          [200, { 'Content-Type' => 'text/plain' }, ['OK']]
+          [200, { 'content-type' => 'text/plain' }, ['OK']]
         end
       end
 
@@ -229,12 +250,11 @@ describe Rack::Builder do
       File.join(File.dirname(__FILE__), 'builder', name)
     end
 
-    it "parses commented options" do
-      app, options = Rack::Builder.parse_file config_file('options.ru')
-      options[:debug].must_equal true
-      options[:environment].must_equal 'test'
-      options[:Port].must_equal '2929'
-      Rack::MockRequest.new(app).get("/").body.to_s.must_equal 'OK'
+    it "raises if parses commented options" do
+      proc do
+        Rack::Builder.parse_file config_file('options.ru')
+      end.must_raise(RuntimeError).
+       message.must_include('Parsing options from the first comment line is no longer supported')
     end
 
     it "removes __END__ before evaluating app" do
@@ -243,9 +263,8 @@ describe Rack::Builder do
     end
 
     it "supports multi-line comments" do
-      proc, env = Rack::Builder.parse_file(config_file('comment.ru'))
-      proc.must_be_kind_of Proc
-      env.must_equal({})
+      app = Rack::Builder.parse_file(config_file('comment.ru'))
+      app.must_be_kind_of(Proc)
     end
 
     it 'requires an_underscore_app not ending in .ru' do
@@ -263,11 +282,13 @@ describe Rack::Builder do
     it "strips leading unicode byte order mark when present" do
       enc = Encoding.default_external
       begin
+        verbose, $VERBOSE = $VERBOSE, nil
         Encoding.default_external = 'UTF-8'
         app, _ = Rack::Builder.parse_file config_file('bom.ru')
         Rack::MockRequest.new(app).get("/").body.to_s.must_equal 'OK'
       ensure
         Encoding.default_external = enc
+        $VERBOSE = verbose
       end
     end
 
@@ -283,7 +304,7 @@ describe Rack::Builder do
 
   describe 'new_from_string' do
     it "builds a rack app from string" do
-      app, = Rack::Builder.new_from_string "run lambda{|env| [200, {'Content-Type' => 'text/plane'}, ['OK']] }"
+      app, = Rack::Builder.new_from_string "run lambda{|env| [200, {'content-type' => 'text/plane'}, ['OK']] }"
       Rack::MockRequest.new(app).get("/").body.to_s.must_equal 'OK'
     end
   end

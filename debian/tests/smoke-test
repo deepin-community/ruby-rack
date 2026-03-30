@@ -9,7 +9,7 @@ mkdir $appdir
 cd $appdir
 
 cat > config.ru <<EOF
-run(lambda { |request| [200, {'Content-Type' => 'text/html'}, ['Hello, world!']]})
+run(lambda { |request| [200, {'content-type' => 'text/html'}, ['Hello, world!']]})
 EOF
 
 rackup --pid smoke.pid --daemonize

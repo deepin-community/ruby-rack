@@ -2,10 +2,16 @@
 
 require_relative 'helper'
 
+separate_testing do
+  require_relative '../lib/rack/method_override'
+  require_relative '../lib/rack/lint'
+  require_relative '../lib/rack/mock_request'
+end
+
 describe Rack::MethodOverride do
   def app
     Rack::Lint.new(Rack::MethodOverride.new(lambda {|e|
-      [200, { "Content-Type" => "text/plain" }, []]
+      [200, { "content-type" => "text/plain" }, []]
     }))
   end
 
@@ -94,10 +100,17 @@ EOF
                       "CONTENT_LENGTH" => input.size.to_s,
                       Rack::RACK_ERRORS => StringIO.new,
                       :method => "POST", :input => input)
-    Rack::MethodOverride.new(proc { [200, { "Content-Type" => "text/plain" }, []] }).call env
+    Rack::MethodOverride.new(proc { [200, { "content-type" => "text/plain" }, []] }).call env
 
     env[Rack::RACK_ERRORS].rewind
-    env[Rack::RACK_ERRORS].read.must_match /Bad request content body/
+    env[Rack::RACK_ERRORS].read.must_include 'Bad request content body'
+  end
+
+  it "not modify REQUEST_METHOD for POST requests when the params are unparseable because too deep" do
+    env = Rack::MockRequest.env_for("/", method: "POST", input: ("[a]" * 36) + "=1")
+    app.call env
+
+    env["REQUEST_METHOD"].must_equal "POST"
   end
 
   it "not modify REQUEST_METHOD for POST requests when the params are unparseable" do
@@ -105,5 +118,16 @@ EOF
     app.call env
 
     env["REQUEST_METHOD"].must_equal "POST"
+  end
+
+  it "not set form input when the content type is JSON" do
+    env = Rack::MockRequest.env_for("/",
+      "CONTENT_TYPE" => "application/json",
+      method: "POST",
+      input: '{"_method":"options"}')
+    app.call env
+
+    env["REQUEST_METHOD"].must_equal "POST"
+    env["rack.request.form_input"].must_be_nil
   end
 end

@@ -8,8 +8,18 @@ License: Expat
 
 Files: debian/*
 Copyright: 2008 Sebastien Delafond <seb@debian.org>
+           2011 Lucas Nussbaum <lucas@debian.org>
            2011-2015 Youhei SASAKI <uwabami@gfd-dennou.org>
-           2013-2016 Antonio Terceiro <terceiro@debian.org>
+           2012 Paul van Tilburg <paul@luon.net>
+           2012-2017,2019.2021 Antonio Terceiro <terceiro@debian.org>
+           2013 Nobuhiro Iwamatsu <iwamatsu@nigauri.org>
+           2013,2016 Christian Hofstaedtler <zeha@debian.org>
+           2013,2016,2020-2021 Cédric Boutillier <boutil@debian.org>
+           2015,2017,2019-2022 Pirate Praveen <praveen@debian.org>
+           2016 Sebastien Badia <seb@sebian.fr>
+           2018 Chris Lamb <lamby@debian.org>
+           2018-2019 Sruthi Chandran <srud@disroot.org>
+           2019-2022 Utkarsh Gupta <utkarsh@debian.org>
 License: Expat
 Comment: the Debian packaging is licensed under the same terms as the original package.
 
